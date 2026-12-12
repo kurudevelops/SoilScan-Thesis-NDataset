@@ -7,6 +7,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+# bake the ResNet50 weights into the image so startup does not download them
+RUN python -c "import torchvision; torchvision.models.resnet50(weights='DEFAULT')"
 
 COPY . .
 EXPOSE 8000

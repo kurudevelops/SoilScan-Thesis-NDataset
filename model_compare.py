@@ -20,7 +20,10 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import classification_report, confusion_matrix
 from sklearn.model_selection import GroupKFold
 
-from Backend.soil_stack_common import BLOCK_SIZE, N_FOLDS, USE_META, get_base_dataset, summarize_model_oof
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent / "Backend"))  # Backend modules import each other by plain name
+
+from soil_stack_common import BLOCK_SIZE, N_FOLDS, USE_META, get_base_dataset, summarize_model_oof
 
 
 def stack_oof_probs(prob_list, y, groups, classes, n_splits=N_FOLDS):
@@ -92,8 +95,8 @@ def main():
         tables = [t_svm, t_xgb, ab_sub, t_hyb, t_sv, t_st]
 
     master = pd.concat(tables, ignore_index=True)
-    master["Gain_Ind_vs_Single_Pct"] = ((master["Independent_NPK_Acc"] - master["Single_19Class_Acc"]) * 100).map(lambda v: f"{v:+.2f}%")
-    master["Single_19Class_Acc_Pct"] = (master["Single_19Class_Acc"] * 100).map(lambda v: f"{v:.2f}%")
+    master["Gain_Ind_vs_Single_Pct"] = ((master["Independent_NPK_Acc"] - master["Single_27Class_Acc"]) * 100).map(lambda v: f"{v:+.2f}%")
+    master["Single_27Class_Acc_Pct"] = (master["Single_27Class_Acc"] * 100).map(lambda v: f"{v:.2f}%")
     master["Independent_NPK_Acc_Pct"] = (master["Independent_NPK_Acc"] * 100).map(lambda v: f"{v:.2f}%")
     master["Independent_BalAcc_Pct"] = (master["Independent_BalAcc"] * 100).map(lambda v: f"{v:.2f}%")
     master["Independent_MacroF1_Pct"] = (master["Independent_MacroF1"] * 100).map(lambda v: f"{v:.2f}%")
@@ -114,7 +117,7 @@ def main():
     pred_df.to_csv(out / "final_stack_predictions.csv", index=False)
 
     # Build text report
-    display_cols = ["Model", "Target", "Single_19Class_Acc_Pct", "Independent_NPK_Acc_Pct", "Gain_Ind_vs_Single_Pct", "Independent_BalAcc_Pct", "Independent_MacroF1_Pct"]
+    display_cols = ["Model", "Target", "Single_27Class_Acc_Pct", "Independent_NPK_Acc_Pct", "Gain_Ind_vs_Single_Pct", "Independent_BalAcc_Pct", "Independent_MacroF1_Pct"]
     report_lines = [
         "==========================================================================================",
         " 3-MODEL STACK THESIS REPORT: SVM + XGBoost + Hybrid (CNN x Net-88)",

@@ -64,6 +64,9 @@ class _ScannerScreenState extends State<ScannerScreen> {
       final bytes = await xfile.readAsBytes();
       await _repo.queueAndAttemptSync(bytes);
       await _refreshList();
+    } on ScanRejected catch (e) {
+      await _refreshList();
+      _showRejected(e);
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
@@ -77,9 +80,23 @@ class _ScannerScreenState extends State<ScannerScreen> {
       final bytes = await picked.readAsBytes();
       await _repo.queueAndAttemptSync(bytes);
       await _refreshList();
+    } on ScanRejected catch (e) {
+      await _refreshList();
+      _showRejected(e);
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
+  }
+
+  void _showRejected(ScanRejected e) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Not analyzed: ${e.message}'),
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 6),
+      ),
+    );
   }
 
   Future<void> _syncAll() async {
@@ -431,6 +448,9 @@ class _ScannerScreenState extends State<ScannerScreen> {
                                 try {
                                   await _repo.syncSingleRecord(s);
                                   await _refreshList();
+                                } on ScanRejected catch (e) {
+                                  await _refreshList();
+                                  _showRejected(e);
                                 } catch (e) {
                                   if (mounted) {
                                     ScaffoldMessenger.of(context).showSnackBar(

@@ -37,6 +37,12 @@ class LocalQueueStorage {
     await prefs.setStringList(_storageKey, encoded);
   }
 
+  Future<void> deleteScan(String id) async {
+    final prefs = await SharedPreferences.getInstance();
+    final kept = (await getAllScans()).where((r) => r.id != id);
+    await prefs.setStringList(_storageKey, kept.map((r) => jsonEncode(r.toJson())).toList());
+  }
+
   Future<List<ScanRecord>> getPendingScans() async {
     final all = await getAllScans();
     return all.where((r) => r.status == 'pending_offline').toList();

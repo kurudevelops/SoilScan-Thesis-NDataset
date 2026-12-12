@@ -8,6 +8,13 @@ import '../../../core/config/app_config.dart';
 import '../../../core/storage/local_queue_storage.dart';
 import '../domain/scan_record.dart';
 
+class ScanRejected implements Exception {
+  final String message;
+  ScanRejected(this.message);
+  @override
+  String toString() => message;
+}
+
 class ScanRepository {
   final LocalQueueStorage _storage = LocalQueueStorage();
 
@@ -26,6 +33,8 @@ class ScanRepository {
     if (connectivity != ConnectivityResult.none) {
       try {
         record = await syncSingleRecord(record);
+      } on ScanRejected {
+        rethrow;
       } catch (_) {
         // Stays queued offline if server is unreachable
       }
@@ -49,6 +58,16 @@ class ScanRepository {
     final streamed = await request.send().timeout(const Duration(seconds: 45));
     final response = await http.Response.fromStream(streamed);
 
+    if (response.statusCode == 422) {
+      // The server read the photo but could not use it (e.g. no soil found); retrying the same photo won't help.
+      String message = 'Photo could not be analyzed. Please retake it.';
+      try {
+        final detail = (jsonDecode(response.body) as Map<String, dynamic>)['detail'];
+        if (detail is Map && detail['message'] is String) message = detail['message'] as String;
+      } catch (_) {}
+      await _storage.deleteScan(record.id);
+      throw ScanRejected(message);
+    }
     if (response.statusCode != 200) {
       throw Exception('Server returned ${response.statusCode}: ${response.body}');
     }

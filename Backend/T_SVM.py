@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-COMPUTER 1: Train SVM Model (Single 19-Class + Independent N, P, K)
+COMPUTER 1: Train SVM Model (Single 27-Class + Independent N, P, K)
 Saves Out-Of-Fold probabilities to `models_out/oof_svm.npz` for the final 3-model stack.
 
 Run: py step4a_train_svm.py
@@ -11,7 +11,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 
-from Backend.soil_stack_common import get_base_dataset, get_oof_probabilities, summarize_model_oof
+from soil_stack_common import get_base_dataset, get_oof_probabilities, summarize_model_oof
 
 
 def fit_predict_svm(X_tr, y_tr, X_te, present):

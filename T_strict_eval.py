@@ -30,9 +30,12 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import balanced_accuracy_score
 
-from Backend.soil_stack_common import get_base_dataset, get_oof_probabilities
-from Backend.T_SVM import fit_predict_svm
-from Backend.T_XGBoost import fit_predict_xgb
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent / "Backend"))  # Backend modules import each other by plain name
+
+from soil_stack_common import get_base_dataset, get_oof_probabilities
+from T_SVM import fit_predict_svm
+from T_XGBoost import fit_predict_xgb
 
 FITTERS = {"svm": fit_predict_svm, "xgb": fit_predict_xgb}
 
@@ -80,7 +83,7 @@ def main():
     ap.add_argument("--models", nargs="+", default=["svm", "xgb"], choices=list(FITTERS))
     ap.add_argument("--cameras", nargs="+", default=["all", "iPhone"])
     ap.add_argument("--min-photos", type=int, default=15, help="drop patterns with fewer photos in the chosen camera subset")
-    ap.add_argument("--skip-pattern-target", action="store_true", help="skip the slow 19-class pattern target")
+    ap.add_argument("--skip-pattern-target", action="store_true", help="skip the slow 27-class pattern target")
     ap.add_argument("--phone-map", default=None, help="csv with columns pattern,phone for photos that have no metadata")
     ap.add_argument("--min-per-phone", type=int, default=5, help="phone test: minimum photos of a pattern from a phone")
     ap.add_argument("--skip-phone-test", action="store_true")

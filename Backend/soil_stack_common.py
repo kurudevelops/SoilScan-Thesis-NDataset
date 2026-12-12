@@ -202,7 +202,7 @@ def get_oof_probabilities(fit_predict_proba_fn, X, y, groups, classes, n_splits=
 
 
 def summarize_model_oof(model_name, df, oof_pat, oof_N, oof_P, oof_K, pat_classes):
-    """Evaluates Single 19-Class vs. 3 Independent NPK models from their OOF probability matrices."""
+    """Evaluates Single 27-Class vs. 3 Independent NPK models from their OOF probability matrices."""
     pat_classes = np.asarray(pat_classes)
     pred_pat_single = pat_classes[oof_pat.argmax(axis=1)]
     n_s = np.array([int(str(p)[0]) for p in pred_pat_single])
@@ -218,28 +218,28 @@ def summarize_model_oof(model_name, df, oof_pat, oof_N, oof_P, oof_K, pat_classe
     rows = [
         {
             "Model": model_name, "Target": "N",
-            "Single_19Class_Acc": accuracy_score(df["N"], n_s),
+            "Single_27Class_Acc": accuracy_score(df["N"], n_s),
             "Independent_NPK_Acc": accuracy_score(df["N"], n_i),
             "Independent_BalAcc": balanced_accuracy_score(df["N"], n_i),
             "Independent_MacroF1": f1_score(df["N"], n_i, average="macro", zero_division=0),
         },
         {
             "Model": model_name, "Target": "P",
-            "Single_19Class_Acc": accuracy_score(df["P"], p_s),
+            "Single_27Class_Acc": accuracy_score(df["P"], p_s),
             "Independent_NPK_Acc": accuracy_score(df["P"], p_i),
             "Independent_BalAcc": balanced_accuracy_score(df["P"], p_i),
             "Independent_MacroF1": f1_score(df["P"], p_i, average="macro", zero_division=0),
         },
         {
             "Model": model_name, "Target": "K",
-            "Single_19Class_Acc": accuracy_score(df["K"], k_s),
+            "Single_27Class_Acc": accuracy_score(df["K"], k_s),
             "Independent_NPK_Acc": accuracy_score(df["K"], k_i),
             "Independent_BalAcc": balanced_accuracy_score(df["K"], k_i),
             "Independent_MacroF1": f1_score(df["K"], k_i, average="macro", zero_division=0),
         },
         {
             "Model": model_name, "Target": "Pattern_All3",
-            "Single_19Class_Acc": accuracy_score(y_pat, pred_pat_single),
+            "Single_27Class_Acc": accuracy_score(y_pat, pred_pat_single),
             "Independent_NPK_Acc": accuracy_score(y_pat, pred_pat_ind),
             "Independent_BalAcc": balanced_accuracy_score(y_pat, pred_pat_ind),
             "Independent_MacroF1": f1_score(y_pat, pred_pat_ind, average="macro", zero_division=0),

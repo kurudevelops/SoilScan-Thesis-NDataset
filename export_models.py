@@ -18,8 +18,11 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 from xgboost import XGBClassifier
 
-from Backend.soil_stack_common import BLOCK_SIZE, N_FOLDS, USE_META, get_base_dataset
-from Backend.T_cnn_n88 import get_cnn_embeddings
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent / "Backend"))  # Backend modules import each other by plain name
+
+from soil_stack_common import BLOCK_SIZE, N_FOLDS, USE_META, get_base_dataset
+from T_cnn_n88 import get_cnn_embeddings
 
 
 def get_xgb_weights(y, classes):
@@ -33,7 +36,7 @@ def main():
     out = Path("models_out")
     out.mkdir(exist_ok=True)
     
-    print("Loading 19-pattern dataset and OOF predictions...")
+    print("Loading 27-pattern dataset and OOF predictions...")
     df, X_color_meta, X88 = get_base_dataset()
     X_cnn = get_cnn_embeddings(df, backbone="resnet50")
     X_hybrid = np.hstack([X88, X_cnn])

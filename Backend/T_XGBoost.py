@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-COMPUTER 2: Train XGBoost Model (Single 19-Class + Independent N, P, K)
+COMPUTER 2: Train XGBoost Model (Single 27-Class + Independent N, P, K)
 Saves Out-Of-Fold probabilities to `models_out/oof_xgboost.npz` for the final 3-model stack.
 
 Run: py step4b_train_xgboost.py
@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from Backend.soil_stack_common import get_base_dataset, get_oof_probabilities, summarize_model_oof
+from soil_stack_common import get_base_dataset, get_oof_probabilities, summarize_model_oof
 
 
 def fit_predict_xgb(X_tr, y_tr, X_te, present):
